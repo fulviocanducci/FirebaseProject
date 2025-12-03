@@ -1,38 +1,47 @@
 ﻿@model Web.Models.People
-
 @{
-    ViewData["Title"] = "Create";
+   ViewData["Title"] = "Create";
 }
-
 <h1>Create</h1>
-
 <h4>People</h4>
 <hr />
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>            
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
+   <div class="col-md-4">
+      <form asp-action="@(Model == null ? "Create":"Edit")">
+         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+         @if (Model != null)
+         {
+            <input type="hidden" asp-for="Id" />
+         }
+         <div class="form-group mt-1 mb-1">
+            <label asp-for="Name" class="control-label"></label>
+            <input asp-for="Name" class="form-control form-control-sm" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+         </div>
+         <div class="form-group mt-1 mb-1">
+            <label asp-for="Email" class="control-label"></label>
+            <input asp-for="Email" class="form-control form-control-sm" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+         </div>
+         @if (Model != null)
+         {
+            <div class="form-group mt-1 mb-1">
+               <label asp-for="CreatedAt" class="control-label"></label>
+               <input asp-for="CreatedAt" class="form-control form-control-sm" readonly asp-format="{0:dd/MM/yyyy HH:mm:ss}" />
+               <span asp-validation-for="CreatedAt" class="text-danger"></span>
             </div>
-            <div class="form-group">
-                <label asp-for="Email" class="control-label"></label>
-                <input asp-for="Email" class="form-control" />
-                <span asp-validation-for="Email" class="text-danger"></span>
-            </div>            
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
+         }
+         <div class="form-group mt-2 mb-1">
+            <input type="submit" value="@(Model == null ? "Create" : "Edit")" class="btn btn-primary btn-sm w-100" />
+         </div>
+      </form>
+   </div>
 </div>
-
 <div>
-    <a asp-action="Index">Back to List</a>
+   <a asp-action="Index">Back to List</a>
 </div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+   @{
+      await Html.RenderPartialAsync("_ValidationScriptsPartial");
+   }
 }

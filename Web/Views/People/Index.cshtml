@@ -13,16 +13,16 @@
    <thead>
       <tr>
          <th>
-            @Html.DisplayNameFor(model => model.Id)
+            Id.
          </th>
          <th>
-            @Html.DisplayNameFor(model => model.Name)
+            Nome
          </th>
          <th>
-            @Html.DisplayNameFor(model => model.Email)
+            E-mail
          </th>
          <th>
-            @Html.DisplayNameFor(model => model.CreatedAt)
+            Criado
          </th>
          <th></th>
       </tr>
@@ -41,7 +41,7 @@
                @Html.DisplayFor(modelItem => item.Email)
             </td>
             <td>
-               @Html.DisplayFor(modelItem => item.CreatedAt)
+               @(item.CreatedAt != null ? item.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm"): "")
             </td>
             <td>
                @Html.ActionLink("Edit", "Edit", new { id = item.Id }) |

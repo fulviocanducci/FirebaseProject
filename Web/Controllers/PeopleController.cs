@@ -8,26 +8,26 @@ namespace Web.Controllers
 {
     public class PeopleController : Controller
     {
-        private readonly IPeopleService _peopleService;
+        private readonly DalPeopleImpl _dalPeopleImpl;
 
-        public PeopleController(IPeopleService peopleService)
+        public PeopleController(DalPeopleImpl dalPeopleImpl)
         {
-            _peopleService = peopleService;
+            _dalPeopleImpl = dalPeopleImpl ?? throw new ArgumentNullException(nameof(dalPeopleImpl));
         }
-        
+
         public async Task<ActionResult> Index()
         {
-            var result = await _peopleService.GetAsync();
+            var result = await _dalPeopleImpl.ListAsync(x => x.Name, Supabase.Postgrest.Constants.Ordering.Ascending);
             return View(result);
         }
 
-        // GET: PeopleController/Details/5
-        public async Task<ActionResult> Details(int id)
-        {
-            var result = await _peopleService.GetAsync($"eq.{id}");
-            if (result is not null) return View(result.FirstOrDefault());
-            return RedirectToAction(nameof(Index));
-        }
+        //// GET: PeopleController/Details/5
+        //public async Task<ActionResult> Details(int id)
+        //{
+        //    //var result = await _peopleService.GetAsync($"eq.{id}");
+        //    //if (result is not null) return View(result.FirstOrDefault());
+        //    //return RedirectToAction(nameof(Index));
+        //}
 
         // GET: PeopleController/Create
         public ActionResult Create()
@@ -44,7 +44,12 @@ namespace Web.Controllers
             {
                 if (ModelState.IsValid)
                 {
-                    await _peopleService.CreateAsync(PeopleCreate.Create(people.Name, people.Email));
+                    if (people.CreatedAt is null)
+                    {
+                        people.SetCreatedAt();
+                    }
+                    await _dalPeopleImpl.CreateAsync(people);
+                    return RedirectToAction(nameof(Edit), new { people.Id });
                 }
                 return RedirectToAction(nameof(Index));
             }
@@ -55,23 +60,40 @@ namespace Web.Controllers
         }
 
         // GET: PeopleController/Edit/5
-        public ActionResult Edit(int id)
+        public async Task<ActionResult> Edit(int id)
         {
-            return View();
+            People? model = await _dalPeopleImpl.GetAsync(id);
+            if (model is not null)
+            {
+                return View("Create", model);
+            }
+            return RedirectToAction(nameof(Index));
         }
 
         // POST: PeopleController/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
+        public async Task<ActionResult> Edit(People people)
         {
             try
             {
+                People? model = await _dalPeopleImpl.GetAsync(people.Id);
+                if (model is not null && ModelState.IsValid)
+                {
+                    model.Name = people.Name;
+                    model.Email = people.Email;
+                    if (model.CreatedAt is null)
+                    {
+                        model.SetCreatedAt();
+                    }
+                    await _dalPeopleImpl.UpdateAsync(model);
+                    return RedirectToAction(nameof(Edit), new { people.Id });
+                }
                 return RedirectToAction(nameof(Index));
             }
             catch
             {
-                return View();
+                return View("Create", people);
             }
         }
 

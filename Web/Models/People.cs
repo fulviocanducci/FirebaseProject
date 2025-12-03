@@ -1,21 +1,30 @@
-﻿using Refit;
+﻿using Supabase.Postgrest.Attributes;
+using Supabase.Postgrest.Models;
 using System.Text.Json.Serialization;
-
 namespace Web.Models
 {
-    public class People
+    [Table("people")]
+    public class People: BaseModel
     {
+        [PrimaryKey("id")]
         [JsonPropertyName("id")]
         public int Id { get; set; }
 
         [JsonPropertyName("name")]
+        [Column("name")]
         public string Name { get; set; } = null!;
 
         [JsonPropertyName("email")]
+        [Column("email")]
         public string Email { get; set; } = null!;
 
         [JsonPropertyName("created_at")]
-        public DateTimeOffset CreatedAt { get; set; }
+        [Column("created_at")]
+        public DateTimeOffset? CreatedAt { get; set; }
+        public void SetCreatedAt()
+        {
+            CreatedAt = DateTime.UtcNow;
+        }   
 
         public static People Create(string name, string email)
         {
@@ -30,7 +39,7 @@ namespace Web.Models
 
     public class PeopleCreate
     {
-      
+
         [JsonPropertyName("name")]
         public string Name { get; set; } = null!;
 
